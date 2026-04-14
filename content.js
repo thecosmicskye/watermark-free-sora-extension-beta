@@ -440,6 +440,46 @@
     return "";
   }
 
+  function getFolderWritePermissionMessage() {
+    return "Brave needs permission to view and edit files in the folder you picked. When Brave asks, click Allow and try the download again.";
+  }
+
+  async function ensureFolderWritePermission(rootHandle) {
+    if (!rootHandle) return rootHandle;
+
+    const options = { mode: "readwrite" };
+
+    try {
+      if (typeof rootHandle.queryPermission === "function") {
+        const status = await rootHandle.queryPermission(options);
+        if (status === "granted") {
+          return rootHandle;
+        }
+      }
+
+      if (typeof rootHandle.requestPermission === "function") {
+        const status = await rootHandle.requestPermission(options);
+        if (status === "granted") {
+          return rootHandle;
+        }
+        if (status === "denied") {
+          throw new Error(getFolderWritePermissionMessage());
+        }
+      }
+    } catch (error) {
+      if (
+        error?.name === "AbortError" ||
+        error?.name === "NotAllowedError" ||
+        /permission/i.test(String(error?.message || ""))
+      ) {
+        throw new Error(getFolderWritePermissionMessage());
+      }
+      throw error;
+    }
+
+    return rootHandle;
+  }
+
   async function requestDownloadRoot(kindLabel, count) {
     const unsupportedMessage = getFolderSaveUnsupportedMessage();
     if (unsupportedMessage) {
@@ -449,10 +489,11 @@
     const pickDirectory = async function () {
       try {
         hideOverlay();
-        return await window.showDirectoryPicker({
+        const handle = await window.showDirectoryPicker({
           id: "watermark-free-sora",
           mode: "readwrite",
         });
+        return await ensureFolderWritePermission(handle);
       } catch (error) {
         hideOverlay();
         if (error?.name === "AbortError") {
