@@ -1,0 +1,32 @@
+[
+  {
+    "id": 2,
+    "priority": 1,
+    "action": {
+      "type": "modifyHeaders",
+      "requestHeaders": [
+        { "header": "User-Agent", "operation": "set", "value": "Sora/1.2026.071 (Android 13; sdk_gphone64_arm64; build 2607100)" },
+        { "header": "OAI-Package-Name", "operation": "set", "value": "com.openai.sora" },
+        { "header": "OAI-Client-Type", "operation": "set", "value": "android" },
+        { "header": "OAI-Language", "operation": "set", "value": "en-US" },
+        { "header": "sec-ch-ua", "operation": "remove" },
+        { "header": "sec-ch-ua-arch", "operation": "remove" },
+        { "header": "sec-ch-ua-bitness", "operation": "remove" },
+        { "header": "sec-ch-ua-full-version-list", "operation": "remove" },
+        { "header": "sec-ch-ua-mobile", "operation": "remove" },
+        { "header": "sec-ch-ua-model", "operation": "remove" },
+        { "header": "sec-ch-ua-platform", "operation": "remove" },
+        { "header": "sec-ch-ua-platform-version", "operation": "remove" },
+        { "header": "sec-fetch-dest", "operation": "remove" },
+        { "header": "sec-fetch-mode", "operation": "remove" },
+        { "header": "sec-fetch-site", "operation": "remove" },
+        { "header": "sec-gpc", "operation": "remove" },
+        { "header": "priority", "operation": "remove" }
+      ]
+    },
+    "condition": {
+      "urlFilter": "||sora.chatgpt.com",
+      "resourceTypes": ["main_frame", "sub_frame", "xmlhttprequest", "other"]
+    }
+  }
+]

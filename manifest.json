@@ -1,0 +1,52 @@
+{
+  "manifest_version": 3,
+  "name": "Watermark-Free Sora",
+  "version": "1.0.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArp50APzlF1EIlbX5Cgrr+cYOAKvdxnd4V9Rx3Zn4XIGt1GWugzpe8PNEaDgGLU1kF0wfbm60UX1zk2P3GB7y4O4gIN3/AMDoa8GHB1G/HM2t/FrpxrMBvXDdQejiORnaJI0quAC99S9nN2b3Y3uZ2dSR/qqBQImIv2B7KIIcPNLsKAHNdoGIfSuiEYCxmfap9iLV0e0RyNFKUbQddVXaCGzGWdvQLzu+SozelFxoy/+d+U5z77dD3PorUVhMGrF+5RI40KBD72gQWFHVNqXZDE33jSau1KLsMVo0JTrCWi9/MkNEmnzEkv8GHzPu2lY9AbvOt9dV41Qt1tw6IlN5SQIDAQAB",
+  "description": "Make Sora watermark-free with the official helper app and bulk-save posts, drafts, and cameos.",
+  "permissions": ["declarativeNetRequest", "nativeMessaging", "alarms", "storage"],
+  "host_permissions": [
+    "https://sora.chatgpt.com/*"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "android_headers",
+        "enabled": true,
+        "path": "rules.json"
+      }
+    ]
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://sora.chatgpt.com/*"],
+      "js": ["bulk-download-core.js", "sora-api-headers.js", "content.js"],
+      "run_at": "document_start"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["page-fetch-bridge.js"],
+      "matches": ["https://sora.chatgpt.com/*"]
+    }
+  ],
+  "action": {
+    "default_title": "Watermark-Free Sora",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    },
+    "default_popup": "popup.html"
+  }
+}

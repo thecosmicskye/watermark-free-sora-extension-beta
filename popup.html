@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watermark-Free Sora</title>
+<style>
+  :root {
+    --bg: #f4efe4;
+    --ink: #162219;
+    --muted: #647465;
+    --panel: rgba(255, 252, 245, 0.94);
+    --panel-strong: #fff8ef;
+    --border: rgba(22, 34, 25, 0.12);
+    --accent: #0f7f5f;
+    --accent-2: #e3a221;
+    --danger: #b54d3d;
+    --shadow: 0 18px 48px rgba(22, 34, 25, 0.14);
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    width: 396px;
+    min-height: 520px;
+    padding: 18px;
+    font: 13px/1.45 "Avenir Next", "Segoe UI", ui-sans-serif, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at top left, rgba(227, 162, 33, 0.18), transparent 38%),
+      radial-gradient(circle at bottom right, rgba(15, 127, 95, 0.2), transparent 42%),
+      linear-gradient(165deg, #faf5ea 0%, #f1ebdf 44%, #e8e4d9 100%);
+  }
+
+  .shell {
+    display: grid;
+    gap: 14px;
+  }
+
+  .hero,
+  .panel {
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    background: var(--panel);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(10px);
+  }
+
+  .hero {
+    padding: 18px;
+    background:
+      linear-gradient(135deg, rgba(15, 127, 95, 0.12), rgba(227, 162, 33, 0.16)),
+      var(--panel-strong);
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgba(22, 34, 25, 0.06);
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .hero h1 {
+    margin: 12px 0 6px;
+    font-size: 24px;
+    line-height: 1.05;
+  }
+
+  .hero p {
+    margin: 0;
+    color: var(--muted);
+  }
+
+  .status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: rgba(22, 34, 25, 0.08);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .badge::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #a1aa9f;
+  }
+
+  .badge.active::before {
+    background: var(--accent);
+  }
+
+  .badge.warn::before {
+    background: var(--accent-2);
+  }
+
+  .badge.inactive::before {
+    background: #a1aa9f;
+  }
+
+  .panel {
+    padding: 16px;
+  }
+
+  .panel h2 {
+    margin: 0 0 4px;
+    font-size: 14px;
+  }
+
+  .panel p {
+    margin: 0;
+    color: var(--muted);
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .stack {
+    display: grid;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  button {
+    appearance: none;
+    border: 0;
+    border-radius: 16px;
+    padding: 12px 14px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 120ms ease, box-shadow 120ms ease, opacity 120ms ease;
+  }
+
+  button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(22, 34, 25, 0.16);
+  }
+
+  button:disabled {
+    cursor: default;
+    opacity: 0.6;
+    transform: none;
+    box-shadow: none;
+  }
+
+  .primary {
+    color: #f8fff8;
+    background: linear-gradient(135deg, #0f7f5f, #155342);
+  }
+
+  .secondary {
+    color: var(--ink);
+    background: rgba(22, 34, 25, 0.08);
+  }
+
+  .ghost {
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid var(--border);
+  }
+
+  .danger {
+    color: #fff4ef;
+    background: linear-gradient(135deg, #b54d3d, #8d3a2d);
+  }
+
+  .meta {
+    display: grid;
+    gap: 9px;
+    margin-top: 14px;
+  }
+
+  .meta-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid rgba(22, 34, 25, 0.08);
+  }
+
+  .meta-row:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .label {
+    color: var(--muted);
+  }
+
+  .value {
+    text-align: right;
+    font-weight: 600;
+    word-break: break-word;
+  }
+
+  .mono {
+    font-family: ui-monospace, "SFMono-Regular", monospace;
+    font-size: 12px;
+  }
+
+  .text-input {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--ink);
+    font: inherit;
+  }
+
+  .microcopy {
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  #status {
+    margin-top: 12px;
+    min-height: 20px;
+    color: var(--muted);
+  }
+
+  .ok {
+    color: var(--accent);
+  }
+
+  .warn-text {
+    color: #a76f00;
+  }
+
+  .err {
+    color: var(--danger);
+  }
+</style>
+</head>
+<body>
+  <div class="shell">
+    <section class="hero">
+      <h1>Watermark-Free Sora</h1>
+      <div class="status-row">
+        <span id="badge" class="badge inactive">Not Connected</span>
+        <span id="expires-inline" class="mono">No token loaded</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Setup</h2>
+      <div id="helper-state" class="microcopy" style="margin-bottom: 12px;">Checking for the helper bridge…</div>
+      <div class="actions">
+        <button id="download-helper" class="primary">Get Helper</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Paste Token</h2>
+      <p>Paste a raw bearer token or the full contents of <span class="mono">token.json</span>.</p>
+      <div class="stack">
+        <textarea
+          id="manual-token"
+          class="text-input mono"
+          rows="5"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder='Paste a JWT or {"token":"...","refreshToken":"..."}'
+        ></textarea>
+        <div class="actions">
+          <button id="apply-token" class="secondary">Use Pasted Token</button>
+          <button id="refresh-token" class="ghost">Refresh Now</button>
+          <button id="clear" class="danger">Clear Session</button>
+        </div>
+      </div>
+      <div id="status" aria-live="polite"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Session Details</h2>
+      <p>The extension stores the Android bearer token locally and refreshes it before expiry when a refresh token is available.</p>
+      <div id="token-info" class="meta">
+        <div class="meta-row">
+          <span class="label">Status</span>
+          <span class="value">Loading…</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="popup-flow.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

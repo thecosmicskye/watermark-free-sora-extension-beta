@@ -1,0 +1,8 @@
+{
+  "enforceLicense": false,
+  "product": "watermark-free-sora",
+  "apiBaseUrl": "",
+  "getLicenseUrl": "https://www.skye.page/discord/",
+  "leasePublicKeyPem": "",
+  "refreshSkewSeconds": 21600
+}
